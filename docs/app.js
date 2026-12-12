@@ -2,7 +2,8 @@
 
 const $=id=>document.getElementById(id),fields=[...document.querySelectorAll('article input,#mocks textarea,#reviews textarea,.score')],stages=['Submitted','Positive reply','Interview booked','Interviewed','Offer','Rejected','Closed'];
 let state;
-const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Dhaka'});$('sent').value=today;
+const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Dhaka'});
+$('sent').value=today;
 function validate(x){if(!x||!x.values||typeof x.values!=='object'||!Array.isArray(x.jobs)||!x.jobs.every(j=>['company','role','market','url','sent','due','stage'].every(k=>typeof j[k]==='string')&&(!j.url||/^https:\/\//i.test(j.url))&&stages.includes(j.stage)&&Number.isInteger(j.rounds)&&j.rounds>=0))throw Error();return x}
 function update(){
 let finished=0,first=0;
@@ -11,28 +12,179 @@ let done=inputs.every(x=>x.checked);$('cal'+i).classList.toggle('done',done);if(
 $('next').href=first?'#d'+first:'#reviews';$('next').textContent=first?'Continue day '+first+' →':'Review results';
 let j=state.jobs,counts={work:finished,apps:j.length,mock:fields.filter(x=>x.classList.contains('score')&&x.value!==''&&x.validity.valid).length,real:j.reduce((a,b)=>a+b.rounds,0)};
 for(let [k,v] of Object.entries(counts)){let p=$(k+'P');p.value=v;$(k+'N').textContent=v+' / '+p.max}
-$('summary').textContent=['Germany','Finland','Norway','Other Europe'].map(c=>c+' '+j.filter(x=>x.market===c).length).join(' · ')+' • '+j.filter(x=>x.due&&x.due<=today&&!['Closed','Rejected','Offer'].includes(x.stage)).length+' next actions due';
 }
-function render(){
-$('records').replaceChildren();state.jobs.forEach((j,i)=>{
-let r=document.createElement('div');r.className='row log compact';
-function add(tag,txt){let a=document.createElement(tag);a.textContent=txt;r.append(a);return a}
-let label=add(j.url?'a':'b',j.company+' · '+j.role+' · '+j.market+' · '+j.sent);
-if(j.url){label.href=j.url;label.target='_blank';label.rel='noopener noreferrer'}
-let s=add('select','');s.setAttribute('aria-label','Stage');stages.forEach(t=>s.add(new Option(t,t)));s.value=j.stage;s.onchange=()=>{j.stage=s.value;save();update()};
-let l=add('label','Attended '),v=document.createElement('input');v.type='number';v.min=0;v.style.width='66px';v.value=j.rounds;l.append(v);v.onchange=()=>{j.rounds=Math.max(0,Math.floor(+v.value));v.value=j.rounds;save();update()};
-let d=add('label','Next '),a=document.createElement('input');a.type='date';a.value=j.due;d.append(a);a.onchange=()=>{j.due=a.value;save();update()};
-add('button','Edit').onclick=()=>{
-let c=prompt('Company',j.company);if(!c?.trim())return;
-let r=prompt('Role and CV version',j.role);if(!r?.trim())return;
-let u=prompt('HTTPS link or blank',j.url);if(u===null)return;
-if(u&&!/^https:\/\//i.test(u))return alert('Use an HTTPS URL');
-Object.assign(j,{company:c.trim(),role:r.trim(),url:u});save();render()};
-add('button','Remove').onclick=()=>{if(confirm('Remove this application?')){state.jobs.splice(i,1);save();render()}};$('records').append(r)
-});update()}
-function load(){fields.forEach(f=>{if(f.type==='checkbox')f.checked=state.values[f.id]===true;else f.value=state.values[f.id]??'';f.oninput=()=>{state.values[f.id]=f.type==='checkbox'?f.checked:f.value;save();update()}});render()}
-$('add').onsubmit=e=>{e.preventDefault();let j={stage:stages[0],rounds:0,due:''};for(let k of ['company','role','market','url','sent'])j[k]=$(k).value.trim();if(!j.company||!j.role)return;if(j.url&&state.jobs.some(x=>x.url===j.url)&&!confirm('This link is already logged. Add another entry?'))return;
-state.jobs.unshift(j);save();render();$('company').value=$('role').value=$('url').value=''};
+const views = [...document.querySelectorAll('[data-view]')];
+const mainLinks = [...document.querySelectorAll('[data-nav]')];
+const planLinks = [...document.querySelectorAll('[data-plan]')];
+const planPanels = [...document.querySelectorAll('[data-view="plan"] > section, [data-view="plan"] > article')];
+const planSections = new Set(planLinks.map(link => link.dataset.plan));
+const displayDate = new Intl.DateTimeFormat('en', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
+});
+
+function formatDate(day) {
+  const date = new Date(day + 'T00:00:00Z');
+  return Number.isNaN(date.valueOf()) ? day : displayDate.format(date);
+}
+
+function showView(scroll = false) {
+  const anchor = location.hash.slice(1);
+  const isDay = /^d(?:[1-9]|[1-5][0-9]|60)$/.test(anchor);
+  const isReview = /^r(?:15|30|45|60)$/.test(anchor);
+  const planPanel = isReview ? 'reviews' : anchor;
+  let view = 'daily';
+  if (anchor === 'log') view = 'jobs';
+  if (anchor === 'materials') view = 'materials';
+  if (anchor === 'save') view = 'data';
+  if (isDay || planSections.has(planPanel)) view = 'plan';
+  for (const panel of views) panel.hidden = panel.dataset.view !== view;
+  for (const panel of planPanels) panel.hidden = panel.id !== planPanel;
+  for (const link of mainLinks) {
+    if (link.dataset.nav === view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  for (const link of planLinks) {
+    if (link.dataset.plan === (isDay ? 'calendar' : planPanel)) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (scroll) {
+    if (isReview) $(anchor).scrollIntoView();
+    else window.scrollTo(0, 0);
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  if (key) showView(true);
+});
+
+function followUpDue(job) {
+  return job.due && job.due <= today && !['Closed', 'Rejected', 'Offer'].includes(job.stage);
+}
+
+const jobFields = {
+  company: 'company', role: 'role', market: 'market', url: 'url', sent: 'sent',
+  stage: 'jobStage', rounds: 'jobRounds', due: 'jobDue'
+};
+const emptyJob = {company: '', role: '', market: 'Germany', url: '', sent: today, stage: stages[0], rounds: 0, due: ''};
+let editingJob = null;
+for (const stage of stages) $('jobStage').add(new Option(stage, stage));
+
+function toggleEditor(form, button, open) {
+  $(form).hidden = !open;
+  $(button).setAttribute('aria-expanded', String(open));
+}
+
+function showJobEditor(job) {
+  editingJob = job;
+  for (const [field, id] of Object.entries(jobFields)) $(id).value = (job || emptyJob)[field];
+  $('jobDetails').open = Boolean(job);
+  $('jobTitle').textContent = job ? 'Edit application' : 'New application';
+  $('jobError').textContent = '';
+  toggleEditor('add', 'openJob', true);
+  $('company').focus();
+}
+
+function closeJobEditor() {
+  editingJob = null;
+  toggleEditor('add', 'openJob', false);
+  $('openJob').focus();
+}
+
+$('openJob').onclick = () => {
+  if ($('add').hidden) showJobEditor(null);
+  else closeJobEditor();
+};
+$('cancelJob').onclick = closeJobEditor;
+$('jobSearch').oninput = render;
+$('jobFilter').onchange = render;
+$('add').onsubmit = event => {
+  event.preventDefault();
+  const job = Object.fromEntries(
+    Object.entries(jobFields).map(([field, id]) => [field, String($(id).value).trim()])
+  );
+  job.stage ||= stages[0];
+  job.rounds = Number(job.rounds);
+  if (!job.company || !job.role || !job.sent) {
+    $('jobError').textContent = 'Enter a company, role and submission date.';
+    return;
+  }
+  if (job.url && state.jobs.some(item => item !== editingJob && item.url === job.url)
+      && !confirm('This link is already logged. Save this entry anyway?')) return;
+
+  if (editingJob) Object.assign(editingJob, job);
+  else state.jobs.unshift(job);
+  $('jobSearch').value = $('jobFilter').value = '';
+  closeJobEditor();
+  render();
+  save();
+};
+
+// Reveal any invalid optional field so the browser can focus it and show its message.
+$('add').addEventListener?.('invalid', event => {
+  if (['url', 'jobRounds'].includes(event.target.id)) $('jobDetails').open = true;
+}, true);
+
+function render() {
+  const list = $('records');
+  list.replaceChildren();
+  const query = $('jobSearch').value.trim().toLowerCase();
+  const jobs = state.jobs.filter(job => {
+    const matches = [job.company, job.role, job.market, job.stage].some(value => value.toLowerCase().includes(query));
+    return matches && ($('jobFilter').value !== 'due' || followUpDue(job));
+  });
+  if (!jobs.length) {
+    const empty = newEl(list, 'p', state.jobs.length ? 'No applications match your filters.' : 'No applications yet. Add your first submission to start tracking it.');
+    empty.className = 'empty-state';
+  }
+  for (const job of jobs) {
+    const row = newEl(list, 'div', '');
+    row.className = 'record';
+    const content = newEl(row, 'div', '');
+    const title = newEl(content, 'h3', job.role);
+    title.className = 'record-title';
+    newEl(content, 'p', [job.company, job.market, job.sent && 'Sent ' + formatDate(job.sent)].filter(Boolean).join(' · ')).className = 'sub';
+    const status = newEl(content, 'p', job.stage + (job.rounds ? ' · ' + job.rounds + ' attended' : ''));
+    status.className = 'record-status';
+    if (job.due) {
+      const due = newEl(content, 'p', 'Follow-up ' + formatDate(job.due));
+      due.className = followUpDue(job) ? 'due' : 'sub';
+    }
+    const actions = newEl(row, 'div', '');
+    actions.className = 'row record-actions';
+    if (job.url) {
+      const link = newEl(actions, 'a', 'View posting');
+      link.href = job.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    newEl(actions, 'button', 'Edit').onclick = () => showJobEditor(job);
+    const remove = newEl(actions, 'button', 'Remove');
+    remove.className = 'quiet';
+    remove.onclick = () => {
+      if (!confirm('Remove this application?')) return;
+      if (editingJob === job) closeJobEditor();
+      state.jobs.splice(state.jobs.indexOf(job), 1);
+      render();
+      save();
+    };
+  }
+  $('dataJobs').textContent = state.jobs.length;
+  $('summary').textContent = state.jobs.length + ' saved · ' + state.jobs.filter(followUpDue).length + ' follow-ups due';
+  update();
+}
+
+function load() {
+  fields.forEach(field => {
+    if (field.type === 'checkbox') field.checked = state.values[field.id] === true;
+    else field.value = state.values[field.id] ?? '';
+    field.oninput = () => {
+      state.values[field.id] = field.type === 'checkbox' ? field.checked : field.value;
+      if (field.type === 'checkbox' || field.classList.contains('score')) update();
+      save();
+    };
+  });
+  render();
+}
 
 const limit=1024*1024, journalFields=['minutes','confidence','learned','blocked','tomorrow'];
 let db,meta,key,pending,editing,blobs={},writes=Promise.resolve(),dirty=false,revision=0,expiry,locking=false;
@@ -77,7 +229,7 @@ function save(files=false){
     if(ticket!==revision&&!files)return;
     const box=await Vault.pack(key,state);
     await commit({box,salt:meta.salt,version:crypto.randomUUID()},files?blobs:null);
-    if(ticket===revision){dirty=false;notice('Saved on this device · Export a backup before switching computers')}
+    if(ticket===revision){dirty=false;notice('Saved in this browser')}
   }).catch(e=>notice(e.message,true));
   return writes;
 }
@@ -123,8 +275,7 @@ $('auth').onsubmit=async e=>{
     if(pending||!meta)await commit({salt,version:crypto.randomUUID(),box:await Vault.pack(k,x)},files);
     state=x;key=k;blobs=files;pending=null;
     $('auth').reset();$('error').textContent='';$('gate').hidden=true;$('app').hidden=false;
-    load();showJournal(today);showResources();touch();notice('Unlocked · Changes are saved only on this device');
-    const anchor=document.getElementById(location.hash.slice(1));if(anchor)anchor.scrollIntoView();
+    load();showJournal(today);showResources();showView(Boolean(location.hash));touch();notice('Unlocked · Changes save in this browser');
   }catch(err){
     $('error').textContent=err.message.includes('Export')?err.message:'Could not unlock. Check credentials, backup integrity and available browser storage.';
   }finally{$('enter').disabled=$('importFile').disabled=false}
@@ -168,8 +319,24 @@ function stats(){
   const days=Object.keys(state.journal).sort().reverse();
   const minutes=days.reduce((s,d)=>s+(Number(state.journal[d].minutes)||0),0);
   $('journalStats').textContent=days.length+' check-ins · '+Math.floor(minutes/60)+' h '+minutes%60+' min logged';
-  $('history').replaceChildren();
-  for(const day of days)newEl($('history'),'button',day).onclick=()=>showJournal(day);
+  $('dataJournal').textContent = days.length;
+  const list = $('history');
+  const focusedDay = document.activeElement?.dataset?.journalDay;
+  list.replaceChildren();
+  if (!days.length) newEl(list, 'p', 'Your first check-in will appear here.').className = 'empty-state';
+  for (const day of days) {
+    const entry = state.journal[day];
+    const button = newEl(list, 'button', '');
+    button.className = 'history-entry';
+    button.dataset.journalDay = day;
+    if (day === $('when').value) button.setAttribute('aria-current', 'date');
+    newEl(button, 'strong', formatDate(day));
+    const preview = entry.learned || entry.tomorrow || entry.blocked || '';
+    const detail = [entry.minutes && entry.minutes + ' min', entry.confidence && 'Confidence ' + entry.confidence + '/5', preview].filter(Boolean);
+    if (detail.length) newEl(button, 'span', detail.join(' · '));
+    button.onclick = () => showJournal(day);
+    if (day === focusedDay) button.focus();
+  }
 }
 function showJournal(day){
   $('when').value=day;
@@ -188,43 +355,77 @@ for(const id of journalFields)$(id).oninput=()=>{
   stats();save();
 };
 const usage=()=>state.materials.reduce((sum,m)=>sum+(m.size||0),0);
-function resetResource(){editing=null;$('resource').reset();$('cancel').hidden=true;$('addResource').textContent='Save material'}
-$('cancel').onclick=resetResource;
+function showResourceEditor(material) {
+  editing = material;
+  $('resource').reset();
+  $('resourceTitle').textContent = material ? 'Edit material' : 'New material';
+  $('addResource').textContent = material ? 'Update material' : 'Save material';
+  $('resourceError').textContent = '';
+  if (material) {
+    $('title').value = material.name;
+    $('memo').value = material.notes;
+    $('link').value = material.url;
+    $('category').value = material.category;
+  }
+  toggleEditor('resource', 'openMaterial', true);
+  $('title').focus();
+}
+
+function closeResourceEditor() {
+  editing = null;
+  $('resource').reset();
+  toggleEditor('resource', 'openMaterial', false);
+  $('openMaterial').focus();
+}
+
+$('openMaterial').onclick = () => {
+  if ($('resource').hidden) showResourceEditor(null);
+  else closeResourceEditor();
+};
+$('cancel').onclick = closeResourceEditor;
 $('resource').onsubmit=async e=>{
   e.preventDefault();const f=$('attachment').files[0],old=editing;
   const name=$('title').value.trim()||f?.name;
-  if(!name)return $('libraryStatus').textContent='Enter a title or choose a file.';
-  if(f&&(f.size>20*limit||usage()-(old?.size||0)+f.size>50*limit))return $('libraryStatus').textContent='File exceeds the 20 MiB single file or 50 MiB total limit.';
+  if(!name)return $('resourceError').textContent='Enter a title or choose a file.';
+  if(f&&(f.size>20*limit||usage()-(old?.size||0)+f.size>50*limit))return $('resourceError').textContent='File exceeds the 20 MiB single file or 50 MiB total limit.';
   const m={...old,id:old?.id||crypto.randomUUID(),name,category:$('category').value,url:$('link').value.trim(),notes:$('memo').value,date:new Date().toISOString().slice(0,10)};
   $('addResource').disabled=true;
   try{
     if(f){m.file=f.name;m.size=f.size;blobs[m.id]=await Vault.seal(key,new Uint8Array(await f.arrayBuffer()),m.id)}
     state.materials=[m,...state.materials.filter(item=>item.id!==m.id)];
-    resetResource();$('filter').value='';showResources();await save(Boolean(f));
-  }catch{$('libraryStatus').textContent='Could not read or encrypt the file.'}
+    closeResourceEditor();$('filter').value='';showResources();await save(Boolean(f));
+  }catch{$('resourceError').textContent='Could not read or encrypt the file.'}
   finally{$('addResource').disabled=false}
 };
 function showResources(){
   const list=$('resources');list.replaceChildren();
   $('libraryStatus').textContent=state.materials.length+' saved · '+(usage()/limit).toFixed(2)+' MiB attached';
-  for(const m of state.materials){
-    if(![m.name,m.category,m.notes,m.file,m.url].join(' ').toLowerCase().includes($('filter').value.toLowerCase()))continue;
-    const row=newEl(list,'div','');row.className='log';
-    newEl(row,'small',m.date+' · '+m.category);newEl(row,'h3',m.name);
-    if(m.notes)newEl(row,'p',m.notes);
-    const buttons=newEl(row,'div','');buttons.className='row';
+  $('dataMaterials').textContent = state.materials.length;
+  const query = $('filter').value.trim().toLowerCase();
+  const materials = state.materials.filter(m => [m.name, m.category, m.notes, m.file, m.url].join(' ').toLowerCase().includes(query));
+  if (!materials.length) {
+    const empty = newEl(list, 'p', state.materials.length ? 'No materials match your search.' : 'No materials yet. Add a note, link or attachment.');
+    empty.className = 'empty-state';
+  }
+  for(const m of materials){
+    const row = newEl(list, 'div', '');
+    row.className = 'record';
+    const content = newEl(row, 'div', '');
+    newEl(content, 'h3', m.name).className = 'record-title';
+    newEl(content, 'p', [m.category, m.date && formatDate(m.date)].filter(Boolean).join(' · ')).className = 'sub';
+    if(m.notes)newEl(content,'p',m.notes);
+    const buttons=newEl(row,'div','');buttons.className='row record-actions';
     if(m.url){const a=newEl(buttons,'a','Open link ↗');a.href=m.url;a.target='_blank';a.rel='noopener noreferrer'}
     if(m.file)newEl(buttons,'button','Download '+m.file).onclick=async()=>{
       try{const data=await Vault.open(key,blobs[m.id],m.id);download(new Blob([data],{type:'application/octet-stream'}),m.file)}
       catch{alert('Unable to verify this attachment. Restore a known good backup.')}
     };
-    newEl(buttons,'button','Edit').onclick=()=>{
-      resetResource();editing=m;$('title').value=m.name;$('memo').value=m.notes;$('link').value=m.url;$('category').value=m.category;
-      $('cancel').hidden=false;$('addResource').textContent='Update material';$('title').focus();
-    };
-    newEl(buttons,'button','Remove').onclick=()=>{
+    newEl(buttons,'button','Edit').onclick=()=>showResourceEditor(m);
+    const remove = newEl(buttons,'button','Remove');
+    remove.className = 'quiet';
+    remove.onclick=()=>{
       if(confirm('Remove this entry and its attachment?')){
-        if(editing===m)resetResource();state.materials=state.materials.filter(item=>item!==m);delete blobs[m.id];showResources();save(true)
+        if(editing===m)closeResourceEditor();state.materials=state.materials.filter(item=>item!==m);delete blobs[m.id];showResources();save(true)
       }
     };
   }
