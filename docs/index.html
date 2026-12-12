@@ -1,0 +1,751 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Journey 60 · European job search</title><link rel="stylesheet" href="./style.css"></head><body><noscript>Enable JavaScript to use this private tracker.</noscript><section id="gate">
+<div class="brand"><b>↗</b> JOURNEY &nbsp; / &nbsp; 60</div>
+<h1 id="welcome">Your European<br>job search</h1>
+<p id="explain">Opening secure storage…</p>
+<form id="auth" hidden>
+<label>Username<input required autocomplete="username" id="user" maxlength="80" placeholder="Your local username"></label>
+<label>Vault password<input required type="password" autocomplete="current-password" id="pass" minlength="12" placeholder="At least 12 characters"></label>
+<label id="again">Repeat password<input type="password" autocomplete="new-password" id="repeat"></label>
+<button class="btn" id="enter">Unlock</button></form>
+<p role="alert" id="error"></p>
+<label class="import">Open an encrypted backup<input id="importFile" type="file" accept=".journey,.json"></label>
+<p class="sub">Private records live in this browser. On a new computer, select your backup before entering your original credentials. Anyone can view the blank public template.</p>
+</section>
+<div id="app" hidden>
+<nav><div><b><button id=lock>Lock</button><a href="#journal">Daily</a><a href="#materials">Materials</a></b><a href="#calendar">Calendar</a><a href="#apply">Applications</a><a href="#log">Job log</a><a href="#talk">Scripts</a><a href="#mocks">Mocks</a><a href="#reviews">Reviews</a><a href="#companies">Companies</a><a href="#save">Backup</a></div></nav><div role=status id=sync>Locked</div><main>
+<header><small>13 December 2026 — 10 February 2027 · Dhaka</small><h1>Germany first.<br>60 days of interview prep</h1><p>Target hands-on senior Java and Kotlin roles in banking and platforms. Apply from day 3. Practice speaking every working day. Keep Fridays for mock interviews and Saturdays for class.</p><div class=row><a id=next class=btn href="#d1">First open day →</a><a class=btn href="#r15">Day 15 review</a></div></header>
+<div class=grid id=kpi>
+<div class=tile><small>Active days</small><strong id="workN">0 / 52</strong><progress id="workP" max="52" value="0"></progress></div>
+<div class=tile><small>Applications</small><strong id="appsN">0 / 60</strong><progress id="appsP" max="60" value="0"></progress></div>
+<div class=tile><small>Mocks scored</small><strong id="mockN">0 / 8</strong><progress id="mockP" max="8" value="0"></progress></div>
+<div class=tile><small>Interviews attended</small><strong id="realN">0 / 2</strong><progress id="realP" max="2" value="0"></progress></div>
+</div><p class=sub>Plan for 102 hours total, spread across 52 active days. Two employer interviews are a stretch goal. Count each attended round once, including recruiter screens. Check off each task as you finish it. The job log and mock scores drive the other counters.</p>
+<section id="journal"><small>Daily check-in · Dhaka</small><h2>What changed today?</h2>
+<div class="row"><input type="date" id="when" aria-label="Journal date"><button id="todayBtn">Today</button><a href="#calendar" id="jump">Calendar</a><label>Minutes <input type=number min=0 max=1440 id="minutes"></label><label>Confidence <select id="confidence"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> / 5</label></div>
+<div class="grid"><label>What I learned<textarea id="learned" rows=4 placeholder="One concrete result or lesson"></textarea></label><label>What blocked me<textarea id="blocked" rows=4 placeholder="A question, rejection or skill gap"></textarea></label><label>Tomorrow’s first action<textarea id="tomorrow" rows=4 placeholder="One specific next step"></textarea></label></div>
+<p id="journalStats" class=sub></p><div class="row" id="history"></div></section>
+<section id="materials"><small>Personal library</small><h2>Preparation materials</h2>
+<p class=sub>Save a note, a link, a document or all three. Files stay encrypted locally. Limit 20 MiB per file and 50 MiB total, subject to browser storage.</p>
+<form id="resource"><div class=row>
+<input id="title" aria-label="Title" maxlength=180 placeholder="Title or filename">
+<select id="category" aria-label="Category"><option>CV &amp; cover letters</option><option>Job descriptions</option><option>Java &amp; Kotlin</option><option>System design</option><option>Coding</option><option>English</option><option>Mock interviews</option><option>Relocation</option><option>Other</option></select>
+<input type="url" id="link" pattern="https://.*" aria-label="Resource URL" placeholder="https://…"></div>
+<textarea id="memo" rows=3 placeholder="Study notes, solution or interview feedback" aria-label="Notes"></textarea>
+<div class=row><input id="attachment" type="file" aria-label="Attach a file"><button id="addResource" class="btn">Save material</button><button id="cancel" type="button" hidden>Cancel edit</button></div></form>
+<p role=status id="libraryStatus"></p><input id="filter" placeholder="Search titles, notes or category" aria-label="Search materials"><div id="resources"></div></section>
+<section id=calendar><small>Pick any day · Sunday to Saturday</small><h2>Daily calendar</h2><p>Gray for class, blue for mocks, gold for reviews and green for completed days. The outline marks today in [city].</p><div class=week>
+<center>Sun</center>
+<center>Mon</center>
+<center>Tue</center>
+<center>Wed</center>
+<center>Thu</center>
+<center>Fri</center>
+<center>Sat</center>
+</div>
+<div class=week>
+<a id="cal1" class="work" href="#d1">01<span>13 Dec</span></a>
+<a id="cal2" class="work" href="#d2">02<span>14 Dec</span></a>
+<a id="cal3" class="work" href="#d3">03<span>15 Dec</span></a>
+<a id="cal4" class="work" href="#d4">04<span>16 Dec</span></a>
+<a id="cal5" class="work" href="#d5">05<span>17 Dec</span></a>
+<a id="cal6" class="mock" href="#d6">06<span>18 Dec</span></a>
+<a id="cal7" class="rest" href="#d7">07<span>19 Dec</span></a>
+</div>
+<div class=week>
+<a id="cal8" class="work" href="#d8">08<span>20 Dec</span></a>
+<a id="cal9" class="work" href="#d9">09<span>21 Dec</span></a>
+<a id="cal10" class="work" href="#d10">10<span>22 Dec</span></a>
+<a id="cal11" class="work" href="#d11">11<span>23 Dec</span></a>
+<a id="cal12" class="work" href="#d12">12<span>24 Dec</span></a>
+<a id="cal13" class="mock" href="#d13">13<span>25 Dec</span></a>
+<a id="cal14" class="rest" href="#d14">14<span>26 Dec</span></a>
+</div>
+<div class=week>
+<a id="cal15" class="review" href="#d15">15<span>27 Dec</span></a>
+<a id="cal16" class="work" href="#d16">16<span>28 Dec</span></a>
+<a id="cal17" class="work" href="#d17">17<span>29 Dec</span></a>
+<a id="cal18" class="work" href="#d18">18<span>30 Dec</span></a>
+<a id="cal19" class="work" href="#d19">19<span>31 Dec</span></a>
+<a id="cal20" class="mock" href="#d20">20<span>01 Jan</span></a>
+<a id="cal21" class="rest" href="#d21">21<span>02 Jan</span></a>
+</div>
+<div class=week>
+<a id="cal22" class="work" href="#d22">22<span>03 Jan</span></a>
+<a id="cal23" class="work" href="#d23">23<span>04 Jan</span></a>
+<a id="cal24" class="work" href="#d24">24<span>05 Jan</span></a>
+<a id="cal25" class="work" href="#d25">25<span>06 Jan</span></a>
+<a id="cal26" class="work" href="#d26">26<span>07 Jan</span></a>
+<a id="cal27" class="mock" href="#d27">27<span>08 Jan</span></a>
+<a id="cal28" class="rest" href="#d28">28<span>09 Jan</span></a>
+</div>
+<div class=week>
+<a id="cal29" class="work" href="#d29">29<span>10 Jan</span></a>
+<a id="cal30" class="review" href="#d30">30<span>11 Jan</span></a>
+<a id="cal31" class="work" href="#d31">31<span>12 Jan</span></a>
+<a id="cal32" class="work" href="#d32">32<span>13 Jan</span></a>
+<a id="cal33" class="work" href="#d33">33<span>14 Jan</span></a>
+<a id="cal34" class="mock" href="#d34">34<span>15 Jan</span></a>
+<a id="cal35" class="rest" href="#d35">35<span>16 Jan</span></a>
+</div>
+<div class=week>
+<a id="cal36" class="work" href="#d36">36<span>17 Jan</span></a>
+<a id="cal37" class="work" href="#d37">37<span>18 Jan</span></a>
+<a id="cal38" class="work" href="#d38">38<span>19 Jan</span></a>
+<a id="cal39" class="work" href="#d39">39<span>20 Jan</span></a>
+<a id="cal40" class="work" href="#d40">40<span>21 Jan</span></a>
+<a id="cal41" class="mock" href="#d41">41<span>22 Jan</span></a>
+<a id="cal42" class="rest" href="#d42">42<span>23 Jan</span></a>
+</div>
+<div class=week>
+<a id="cal43" class="work" href="#d43">43<span>24 Jan</span></a>
+<a id="cal44" class="work" href="#d44">44<span>25 Jan</span></a>
+<a id="cal45" class="review" href="#d45">45<span>26 Jan</span></a>
+<a id="cal46" class="work" href="#d46">46<span>27 Jan</span></a>
+<a id="cal47" class="work" href="#d47">47<span>28 Jan</span></a>
+<a id="cal48" class="mock" href="#d48">48<span>29 Jan</span></a>
+<a id="cal49" class="rest" href="#d49">49<span>30 Jan</span></a>
+</div>
+<div class=week>
+<a id="cal50" class="work" href="#d50">50<span>31 Jan</span></a>
+<a id="cal51" class="work" href="#d51">51<span>01 Feb</span></a>
+<a id="cal52" class="work" href="#d52">52<span>02 Feb</span></a>
+<a id="cal53" class="work" href="#d53">53<span>03 Feb</span></a>
+<a id="cal54" class="work" href="#d54">54<span>04 Feb</span></a>
+<a id="cal55" class="mock" href="#d55">55<span>05 Feb</span></a>
+<a id="cal56" class="rest" href="#d56">56<span>06 Feb</span></a>
+</div>
+<div class=week>
+<a id="cal57" class="work" href="#d57">57<span>07 Feb</span></a>
+<a id="cal58" class="work" href="#d58">58<span>08 Feb</span></a>
+<a id="cal59" class="work" href="#d59">59<span>09 Feb</span></a>
+<a id="cal60" class="review" href="#d60">60<span>10 Feb</span></a>
+</div>
+<p><b>Office or study time</b> — Use approved personal time and your own device. Read, code, write and apply quietly. Put the speaking block in a private room or after work. It counts toward the daily limit. If you miss a day, resume without doubling up.</p><div class=row><a href="#d1">01 · Positioning</a><a href="#d16">16 · Technical depth</a><a href="#d31">31 · Live interviews</a><a href="#d46">46 · Full simulations</a></div></section>
+<section id=apply><small>Germany 48 • Finland 8 • Norway 4</small><h2>How to submit one good application</h2>
+<p>Each 15-day block includes three Nordic applications. Aim for two in Finland and one in Norway. Use Germany for the rest. Target 45 backend or platform roles, 9 solutions or integration roles and 6 strong mobile matches. Treat the split as guidance. Skip unsuitable vacancies.</p>
+<div class=grid><div class=tile><small>01 • 5 minutes</small><h3>Check eligibility</h3>Search “Senior Backend Engineer Java”, “Kotlin Payments” or “Platform Engineer JVM”. Check location, English, seniority and hiring from abroad. Skip mandatory fluent German or existing local work rights if you lack them.</div>
+<div class=tile><small>02 • 10 minutes</small><h3>Match evidence</h3>Map three requirements to truthful examples. For fintech, lead with bank rollouts, your architecture decision and how you verified it. For mobile, use migration and adoption. Use only figures you can defend.</div>
+<div class=tile><small>03 • 10 minutes</small><h3>Apply and log</h3>Use the employer portal. Check dates, links, notice period and work authorization answers. Save the job URL and matching CV version. Contact one relevant recruiter or engineer when you have a specific question.</div></div>
+<p class=note>Schedule one brief follow-up after 7–10 business days if the employer allows it. Allow extra time around holidays. For a long application, replace the second submission with a draft. Never claim a draft as submitted.</p><div class=row><a href="#companies">30 European employers</a><a href="#talk">Message templates</a><a href="#log">Log a submission</a><a href="https://leetcode.com/problemset/">Coding prompts</a></div></section>
+<section id=log><small>Actual results • one record per submitted role</small><h2>Application log</h2>
+<form id=add class=row><input required id=company maxlength=90 placeholder="Company" aria-label="Company"><input required id=role maxlength=110 placeholder="Role / CV version" aria-label="Role and CV"><select id=market aria-label=Country><option>Germany</option><option>Finland</option><option>Norway</option><option>Other Europe</option></select><input id=url type=url pattern="https://.*" placeholder="https://job-link (optional)" aria-label="Job link"><label>Sent <input id=sent type=date required></label><button class=btn>Log application</button></form>
+<p class=sub>Update status and the number of real rounds attended separately. Keep the count after a rejection. Use the date field for the next action. Save your CV label with the role.</p><p id=summary></p><div id=records></div></section>
+<section id=talk><small>Speak naturally • practice in English</small><h2>What to say</h2>
+<p>Use the examples as prompts. Fill in your own facts and avoid sharing confidential client information. Record once, listen for unclear phrases, then repeat without reading.</p>
+<details><summary>Introduce yourself in 60–90 seconds</summary><blockquote>I’m [name], a lead software engineer based in [city]. I started in Android and moved into backend engineering and system design. At [company], I helped design a multi-tenant security training platform deployed in [number] banks. I also work with international enterprise clients. I’m looking for a hands-on senior backend role where I can own a service from design through production. Your work on [specific product] caught my attention because [reason].</blockquote></details>
+<details><summary>Ask an engineer or recruiter about a role</summary><blockquote>Hi [name], I saw the [role and ID] opening on your [team] team. I’ve worked on [one relevant challenge] using [stack]. Does the team consider engineers relocating from Bangladesh? I’d appreciate any guidance before I apply.</blockquote></details>
+<details><summary>Explain relocation and availability</summary><blockquote>I’m currently in [city] and would relocate with my wife and daughter. I’ll need German work authorization. Does the company support international hires with documentation and family relocation? My notice period is [actual duration]. Could we agree a start date subject to approval?</blockquote></details>
+<details><summary>Why Germany and why an individual contributor role?</summary><blockquote>I want to stay close to production code while owning design decisions and mentoring engineers. Your team is solving [specific problem]. My experience with [example] is relevant because [trade-off]. I’m prepared to relocate and learn German.</blockquote></details>
+<details><summary>Discuss compensation</summary><blockquote>Could you share the annual gross base range and how relocation is handled? For this scope in [city], I’m targeting [researched range] gross per year. I’d also like to understand the bonus, family coverage and temporary accommodation.</blockquote></details>
+<details><summary>Tell a leadership story</summary><blockquote>The deadline was [constraint]. I was responsible for [task]. I chose [action] over [alternative] because [reason]. We measured [result]. If I did it again, I would [lesson]. Keep context short and spend most of the answer on your own decisions.</blockquote></details>
+<details><summary>Start coding or get unstuck</summary><blockquote>Let me restate the requirement. Can values repeat? What is the maximum input size? I’ll start with a simple correct solution, then optimize it. I think this case breaks my assumption. May I trace a small example?</blockquote></details>
+<details><summary>Open a system design round</summary><blockquote>Who uses this service and what must never go wrong? Can we agree on traffic, latency and consistency needs? I’ll sketch the simplest end-to-end flow first, then discuss retries and failure recovery.</blockquote></details>
+<details><summary>Close and follow up</summary><blockquote>What would you expect me to own in the first 90 days? What is the hardest engineering problem the team faces? After the call, write “Thank you for discussing [problem]. I enjoyed exploring [trade-off]. I’m interested in the next step and happy to clarify [point].”</blockquote></details>
+<details><summary>Follow up on an unanswered application</summary><blockquote>Hi [name], I applied for [role, ID] on [date]. My experience with [specific result] seems relevant to [team need]. Is the position still open to international applicants? Thank you for your time.</blockquote></details>
+<p class=note><b>Real interview booked?</b> Replace that day’s tasks. For a 60-minute call, use 25 minutes for the job and company, 15 for two stories and questions, 60 for the interview and 20 for notes and follow-up. For a longer round, move preparation to the prior working day. Offer two time slots with date and time zone. Protect Saturday classes.</p></section>
+<section id=mocks><small>Eight Friday sessions • private setting</small><h2>Mock interview procedure</h2>
+<p>Invite a colleague or use this prompt in a voice conversation. If nobody is available, record timed answers and self-score. Use unseen questions and avoid client data.</p>
+<blockquote>Act as an interviewer hiring a senior Java/Kotlin backend engineer in Germany. Use the topic for my scheduled mock below. Ask one question at a time in English. Wait for my answer. Challenge vague claims and ask one follow-up. Give no hints unless I ask. At the end, score the five criteria below, cite examples and give me one drill to repeat.</blockquote>
+<p><b>Standard Friday</b> — 10 min setup, 45 min interview, 20 min feedback, 15 min answer retry, 20 min opportunity review and 10 min notes. For coding, reserve the last ten minutes of the interview for tests and complexity. For design, cover requirements, diagram, failures and trade-offs.</p>
+<p><b>Score each criterion 0–2</b> — clarity, structure, accuracy, evidence or tests, handling follow-ups. Zero means missing, one means prompted or incomplete, two means independent and clear. Record the total out of 10. Aim for 8 or more twice in a row without a zero. This is a practice benchmark.</p><div class=scroll><table><tr><th>Day</th><th>Round</th><th>/10</th><th>Specific feedback and next drill</th></tr>
+<tr><td><a href="#d6">6</a></td><td>Recruiter screen</td><td><input class=score type=number id="s6" min=0 max=10 aria-label="Day 6 score"></td><td><textarea id="f6" rows=2 aria-label="Day 6 feedback"></textarea></td></tr>
+<tr><td><a href="#d13">13</a></td><td>Live coding</td><td><input class=score type=number id="s13" min=0 max=10 aria-label="Day 13 score"></td><td><textarea id="f13" rows=2 aria-label="Day 13 feedback"></textarea></td></tr>
+<tr><td><a href="#d20">20</a></td><td>System design</td><td><input class=score type=number id="s20" min=0 max=10 aria-label="Day 20 score"></td><td><textarea id="f20" rows=2 aria-label="Day 20 feedback"></textarea></td></tr>
+<tr><td><a href="#d27">27</a></td><td>Behavioral round</td><td><input class=score type=number id="s27" min=0 max=10 aria-label="Day 27 score"></td><td><textarea id="f27" rows=2 aria-label="Day 27 feedback"></textarea></td></tr>
+<tr><td><a href="#d34">34</a></td><td>Coding round</td><td><input class=score type=number id="s34" min=0 max=10 aria-label="Day 34 score"></td><td><textarea id="f34" rows=2 aria-label="Day 34 feedback"></textarea></td></tr>
+<tr><td><a href="#d41">41</a></td><td>System design</td><td><input class=score type=number id="s41" min=0 max=10 aria-label="Day 41 score"></td><td><textarea id="f41" rows=2 aria-label="Day 41 feedback"></textarea></td></tr>
+<tr><td><a href="#d48">48</a></td><td>Hiring manager</td><td><input class=score type=number id="s48" min=0 max=10 aria-label="Day 48 score"></td><td><textarea id="f48" rows=2 aria-label="Day 48 feedback"></textarea></td></tr>
+<tr><td><a href="#d55">55</a></td><td>Final simulation</td><td><input class=score type=number id="s55" min=0 max=10 aria-label="Day 55 score"></td><td><textarea id="f55" rows=2 aria-label="Day 55 feedback"></textarea></td></tr>
+</table></div></section><section id=reviews><small>Every 15 days • change one thing at a time</small><h2>Is the plan working?</h2><p>These are cumulative planning targets. Review real outcomes separately from effort. Save a snapshot in each note so later changes do not overwrite the history.</p>
+<div id=r15 class=note><small>27 Dec 2026 · Day 15</small><h3>12 applications · 2 mocks</h3>Check 10–12 submissions, two mock scores, five tailored CV examples and four personal messages. If under 10, remove one study block for sourcing. If a mock is below 6, repeat that skill. If replies are zero, check eligibility and CV relevance. December holidays make a verdict premature.<p><a href="#d15">Open review day</a> · <a href="#log">Check results</a></p><textarea id="rev15" aria-label="Day 15 review" placeholder="Submissions, replies, attended rounds, mock scores, obstacle and next change" rows=3></textarea></div>
+<div id=r30 class=note><small>11 Jan 2027 · Day 30</small><h3>28 applications · 4 mocks</h3>Review roles submitted at least 14 days ago. If 15 or more have no positive response, ask a peer to audit your CV, international eligibility and first three bullets. Test the revised version on ten similar jobs. If two screens ended early, practice the opening and relocation answers.<p><a href="#d30">Open review day</a> · <a href="#log">Check results</a></p><textarea id="rev30" aria-label="Day 30 review" placeholder="Submissions, replies, attended rounds, mock scores, obstacle and next change" rows=3></textarea></div>
+<div id=r45 class=note><small>26 Jan 2027 · Day 45</small><h3>44 applications · 6 mocks</h3>Aim for one real conversation by now. If none, shift two study blocks to warm introductions and employers that explicitly consider relocation. If two coding or design rounds failed, replace the next two generic lessons with timed retries of the failure pattern.<p><a href="#d45">Open review day</a> · <a href="#log">Check results</a></p><textarea id="rev45" aria-label="Day 45 review" placeholder="Submissions, replies, attended rounds, mock scores, obstacle and next change" rows=3></textarea></div>
+<div id=r60 class=note><small>10 Feb 2027 · Day 60</small><h3>60 applications · 8 mocks</h3>Compare recordings from days 1 and 60. Check whether you can deliver a 90-second introduction, solve an unseen medium problem aloud in 35 minutes and defend a design in 45. Aim for two attended employer interviews. If scores are strong but interviews are scarce, focus next month on sourcing and CV review. If interviews are coming, prioritize the stage where you lose momentum.<p><a href="#d60">Open review day</a> · <a href="#log">Check results</a></p><textarea id="rev60" aria-label="Day 60 review" placeholder="Submissions, replies, attended rounds, mock scores, obstacle and next change" rows=3></textarea></div>
+</section><section id=companies><small>Employer watchlist</small><h2>30 European employers</h2><p>These are research leads. Check each posting for current openings, language and international eligibility. The Trade Republic link is a company page and could not be verified.</p><div class=grid>
+<div class=tile><h3>Germany</h3>
+<a href="https://careers.deliveryhero.com/deliveryhero-jobs/">Delivery Hero</a>
+<a href="https://jobs.zalando.com/en/jobs?location=Germany">Zalando</a>
+<a href="https://n26.com/en-eu/careers">N26</a>
+<a href="https://traderepublic.com/en-de/about">Trade Republic</a>
+<a href="https://jobs.sap.com/de/stellen/">SAP</a>
+<a href="https://careers.db.com/">Deutsche Bank</a>
+<a href="https://www.commerzbank.de/group/careers/job-opportunities/">Commerzbank</a>
+<a href="https://www.siemens.com/de-de/company/jobs/">Siemens</a>
+<a href="https://www.telekom.com/en/careers">Deutsche Telekom</a>
+<a href="https://www.solarisgroup.com/en/careers/jobs/">Solaris bank</a>
+<a href="https://flix.careers/de/">Flix</a>
+<a href="https://www.raisin.com/en/corporate/careers/">Raisin</a>
+</div>
+<div class=tile><h3>Finland</h3>
+<a href="https://careers.wolt.com/en/jobs?location=Finland">Wolt</a>
+<a href="https://jobs.nokia.com/en/sites/CX_1/?location=Finland">Nokia</a>
+<a href="https://aiven.io/careers">Aiven</a>
+<a href="https://www.relexsolutions.com/careers/">RELEX Solutions</a>
+<a href="https://supercell.com/en/careers/">Supercell</a>
+<a href="https://www.withsecure.com/en/about-us/careers/open-positions/">WithSecure</a>
+<a href="https://company.f-secure.com/en/careers">F-Secure</a>
+<a href="https://www.nordea.com/en/careers/open-jobs">Nordea</a>
+<a href="https://www.kone.com/en/careers/">KONE</a>
+<a href="https://ouraring.com/careers/">Oura</a>
+</div>
+<div class=tile><h3>Norway</h3>
+<a href="https://www.dnb.no/en/about-us/careers">DNB</a>
+<a href="https://vippsmobilepay.com/en-NO/careers">Vipps MobilePay</a>
+<a href="https://www.telenor.com/career/">Telenor</a>
+<a href="https://www.visma.com/careers/open-positions">Visma</a>
+<a href="https://www.cognite.com/en/company/careers">Cognite</a>
+<a href="https://schibsted.com/Career/">Schibsted</a>
+<a href="https://kahoot.com/jobs/">Kahoot!</a>
+<a href="https://www.kongsberg.com/careers/">Kongsberg Digital</a>
+</div>
+</div><div class=row><a href="https://www.stepstone.de/">StepStone</a><a href="https://www.workinfinland.com/">Work in Finland</a><a href="https://www.finn.no/job/">FINN</a><a href="https://careers.deliveryhero.com/relocation-hub">Delivery Hero relocation</a><a href="https://www.make-it-in-germany.com/en/visa-residence/types/eu-blue-card">German Blue Card</a><a href="https://dhaka.diplo.de/bd-en/service/2728984-2728984">Dhaka family FAQ</a></div></section><h2>Daily work sessions</h2>
+<article id=d1 data-day="1"><a class="entry" data-index="1" href="#journal">Daily note ↗</a><div class=row><h3>Day 1 · Sun 13 Dec</h3><small>120 min · 0 applications</small></div>
+<label><input type=checkbox id=t1_1><span>55 min · Quiet study. Read five German backend job descriptions. Count repeated skills and highlight three you can prove. Save two roles.</span></label>
+<label><input type=checkbox id=t1_2><span>25 min · Shortlist three vacancies. Save the job descriptions and flag any sponsorship uncertainty.</span></label>
+<label><input type=checkbox id=t1_3><span>25 min · Prepare your LinkedIn headline and identify a Friday mock partner.</span></label>
+<label><input type=checkbox id=t1_4><span>15 min · Speaking. Record a 90-second introduction without notes. Keep it for day 60.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d2">Next day →</a>
+</footer></article>
+<article id=d2 data-day="2"><a class="entry" data-index="2" href="#journal">Daily note ↗</a><div class=row><h3>Day 2 · Mon 14 Dec</h3><small>120 min · 0 applications</small></div>
+<label><input type=checkbox id=t2_1><span>55 min · Quiet study. Draft a two-page backend CV. Lead with Java, Kotlin, Spring Boot and bank deployments. Distinguish hands-on work from oversight.</span></label>
+<label><input type=checkbox id=t2_2><span>25 min · Shortlist three vacancies. Save the job descriptions and flag any sponsorship uncertainty.</span></label>
+<label><input type=checkbox id=t2_3><span>25 min · Prepare your LinkedIn headline and identify a Friday mock partner.</span></label>
+<label><input type=checkbox id=t2_4><span>15 min · Speaking. Explain what you personally built on your platform in three sentences.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d1">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d3">Next day →</a>
+</footer></article>
+<article id=d3 data-day="3"><a class="entry" data-index="3" href="#journal">Daily note ↗</a><div class=row><h3>Day 3 · Tue 15 Dec</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t3_1><span>55 min · Quiet study. Correct the English level and proposed thesis on your portfolio and LinkedIn. Match the CV dates. Write a bank deployment story.</span></label>
+<label><input type=checkbox id=t3_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t3_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t3_4><span>15 min · Speaking. Answer “Why this role?” with one product detail and one relevant result.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d2">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d4">Next day →</a>
+</footer></article>
+<article id=d4 data-day="4"><a class="entry" data-index="4" href="#journal">Daily note ↗</a><div class=row><h3>Day 4 · Wed 16 Dec</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t4_1><span>55 min · Quiet study. Solve Two Sum in Java or Kotlin. Test duplicates, no solution and large inputs. Compare time and space.</span></label>
+<label><input type=checkbox id=t4_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t4_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t4_4><span>15 min · Speaking. Explain the brute-force and hash-map solutions aloud.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d3">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d5">Next day →</a>
+</footer></article>
+<article id=d5 data-day="5"><a class="entry" data-index="5" href="#journal">Daily note ↗</a><div class=row><h3>Day 5 · Thu 17 Dec</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t5_1><span>45 min · Quiet study. Trace a Spring request from controller to transaction commit. Explain rollback and one failed deployment without client identifiers.</span></label>
+<label><input type=checkbox id=t5_2><span>50 min · Tailor and submit two applications. Log both. Germany + Finland</span></label>
+<label><input type=checkbox id=t5_4><span>15 min · Speaking. Practice sponsor and start-date questions. Include your actual notice period.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d4">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d6">Next day →</a>
+</footer></article>
+<article id=d6 data-day="6"><a class="entry" data-index="6" href="#journal">Daily note ↗</a><div class=row><h3>Day 6 · Fri 18 Dec</h3><small>120 min · Mock 1</small></div>
+<label><input type=checkbox id=t6_1><span>10 min · Brief your interviewer and arrange a timer. Use the mock rubric.</span></label>
+<label><input type=checkbox id=t6_2><span>45 min · Recruiter screen • Fit, impact, reason for moving, location, compensation and candidate questions.</span></label>
+<label><input type=checkbox id=t6_3><span>20 min · Score five criteria and write one specific correction. 15 min · Repeat your weakest answer in under 60 seconds.</span></label>
+<label><input type=checkbox id=t6_4><span>20 min · Save two promising jobs for Sunday. 10 min · Write your next drill.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d5">← Previous</a>
+<a href="#mocks">Score mock</a>
+<a href="#d7">Next day →</a>
+</footer></article>
+<article id=d7 data-day="7"><a class="entry" data-index="7" href="#journal">Daily note ↗</a><div class=row><h3>Day 7 · Sat 19 Dec</h3><small>0 min · Class day</small></div>
+<p>Saturday is reserved for class and family. No backlog or catch-up required.</p>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d6">← Previous</a>
+<a href="#d8">Next day →</a>
+</footer></article>
+<article id=d8 data-day="8"><a class="entry" data-index="8" href="#journal">Daily note ↗</a><div class=row><h3>Day 8 · Sun 20 Dec</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t8_1><span>45 min · Quiet study. Design an idempotent payment API. Sketch requests, unique keys, retries and duplicate handling.</span></label>
+<label><input type=checkbox id=t8_2><span>50 min · Tailor and submit two applications. Log both. Germany × 2</span></label>
+<label><input type=checkbox id=t8_4><span>15 min · Speaking. Explain what happens if the DB commits but the client times out.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d7">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d9">Next day →</a>
+</footer></article>
+<article id=d9 data-day="9"><a class="entry" data-index="9" href="#journal">Daily note ↗</a><div class=row><h3>Day 9 · Mon 21 Dec</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t9_1><span>45 min · Quiet study. Solve longest substring without repeating characters. Trace a sliding window on abba and test empty input.</span></label>
+<label><input type=checkbox id=t9_2><span>50 min · Tailor and submit two applications. Log both. Germany + Finland</span></label>
+<label><input type=checkbox id=t9_4><span>15 min · Speaking. Ask two clarifying questions before explaining the invariant.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d8">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d10">Next day →</a>
+</footer></article>
+<article id=d10 data-day="10"><a class="entry" data-index="10" href="#journal">Daily note ↗</a><div class=row><h3>Day 10 · Tue 22 Dec</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t10_1><span>55 min · Quiet study. Compare a slow transaction-history query before and after a composite index. Use EXPLAIN on synthetic data.</span></label>
+<label><input type=checkbox id=t10_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t10_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t10_4><span>15 min · Speaking. Describe the read versus write trade-off to a product manager.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d9">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d11">Next day →</a>
+</footer></article>
+<article id=d11 data-day="11"><a class="entry" data-index="11" href="#journal">Daily note ↗</a><div class=row><h3>Day 11 · Wed 23 Dec</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t11_1><span>45 min · Quiet study. Write a STAR story about coordinating Japanese stakeholders. Separate your decision, team action and outcome.</span></label>
+<label><input type=checkbox id=t11_2><span>50 min · Tailor and submit two applications. Log both. Germany + Norway</span></label>
+<label><input type=checkbox id=t11_4><span>15 min · Speaking. Deliver it in 90 seconds. Answer “What would you change?”</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d10">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d12">Next day →</a>
+</footer></article>
+<article id=d12 data-day="12"><a class="entry" data-index="12" href="#journal">Daily note ↗</a><div class=row><h3>Day 12 · Thu 24 Dec</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t12_1><span>55 min · Quiet study. Draw the boundaries of a multi-tenant platform. Show tenant-aware data access, queues, caches and audit logs.</span></label>
+<label><input type=checkbox id=t12_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t12_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t12_4><span>15 min · Speaking. Explain one design decision and an alternative you rejected.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d11">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d13">Next day →</a>
+</footer></article>
+<article id=d13 data-day="13"><a class="entry" data-index="13" href="#journal">Daily note ↗</a><div class=row><h3>Day 13 · Fri 25 Dec</h3><small>120 min · Mock 2</small></div>
+<label><input type=checkbox id=t13_1><span>10 min · Brief your interviewer and arrange a timer. Use the mock rubric.</span></label>
+<label><input type=checkbox id=t13_2><span>45 min · Live coding • Solve an unseen array or string problem. Ask your partner for an extra constraint halfway through.</span></label>
+<label><input type=checkbox id=t13_3><span>20 min · Score five criteria and write one specific correction. 15 min · Re-explain your solution without code. Give time and space bounds.</span></label>
+<label><input type=checkbox id=t13_4><span>20 min · Save two promising jobs for Sunday. 10 min · Write your next drill.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d12">← Previous</a>
+<a href="#mocks">Score mock</a>
+<a href="#d14">Next day →</a>
+</footer></article>
+<article id=d14 data-day="14"><a class="entry" data-index="14" href="#journal">Daily note ↗</a><div class=row><h3>Day 14 · Sat 26 Dec</h3><small>0 min · Class day</small></div>
+<p>Saturday is reserved for class and family. No backlog or catch-up required.</p>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d13">← Previous</a>
+<a href="#d15">Next day →</a>
+</footer></article>
+<article id=d15 data-day="15"><a class="entry" data-index="15" href="#journal">Daily note ↗</a><div class=row><h3>Day 15 · Sun 27 Dec</h3><small>90 min · Review</small></div>
+<label><input type=checkbox id=t15_1><span>30 min · Count submissions, positive responses, interviews and mock scores. Open the review below.</span></label>
+<label><input type=checkbox id=t15_2><span>30 min · Audit your first applications against five job descriptions. Score your introduction again and compare with day 1.</span></label>
+<label><input type=checkbox id=t15_3><span>15 min · Re-record your introduction with one measurable result and one reason for joining.</span></label>
+<label><input type=checkbox id=t15_4><span>15 min · Write one adjustment and the date you will check it.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d14">← Previous</a>
+<a href="#r15">Review criteria & notes</a>
+<a href="#d16">Next day →</a>
+</footer></article>
+<article id=d16 data-day="16"><a class="entry" data-index="16" href="#journal">Daily note ↗</a><div class=row><h3>Day 16 · Mon 28 Dec</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t16_1><span>55 min · Quiet study. Revise only the weakest CV section from day 15. Create a second version for integration and solutions roles.</span></label>
+<label><input type=checkbox id=t16_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t16_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t16_4><span>15 min · Speaking. Explain a banking problem by starting with the customer’s goal.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d15">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d17">Next day →</a>
+</footer></article>
+<article id=d17 data-day="17"><a class="entry" data-index="17" href="#journal">Daily note ↗</a><div class=row><h3>Day 17 · Tue 29 Dec</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t17_1><span>45 min · Quiet study. Implement binary search for the first matching timestamp. Test a missing value and boundary indexes.</span></label>
+<label><input type=checkbox id=t17_2><span>50 min · Tailor and submit two applications. Log both. Germany + Finland</span></label>
+<label><input type=checkbox id=t17_4><span>15 min · Speaking. Explain why the loop terminates.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d16">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d18">Next day →</a>
+</footer></article>
+<article id=d18 data-day="18"><a class="entry" data-index="18" href="#journal">Daily note ↗</a><div class=row><h3>Day 18 · Wed 30 Dec</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t18_1><span>45 min · Quiet study. Compare Java threads, virtual threads and Kotlin coroutines for blocking I/O. Give one case where concurrency hurts.</span></label>
+<label><input type=checkbox id=t18_2><span>50 min · Tailor and submit two applications. Log both. Germany × 2</span></label>
+<label><input type=checkbox id=t18_4><span>15 min · Speaking. Explain a race condition and how you would reproduce it.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d17">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d19">Next day →</a>
+</footer></article>
+<article id=d19 data-day="19"><a class="entry" data-index="19" href="#journal">Daily note ↗</a><div class=row><h3>Day 19 · Thu 31 Dec</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t19_1><span>55 min · Quiet study. Model a wallet transfer under concurrent requests. Compare row locks and optimistic versions. Add a rollback test.</span></label>
+<label><input type=checkbox id=t19_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t19_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t19_4><span>15 min · Speaking. Walk through two transfers trying to spend the same balance.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d18">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d20">Next day →</a>
+</footer></article>
+<article id=d20 data-day="20"><a class="entry" data-index="20" href="#journal">Daily note ↗</a><div class=row><h3>Day 20 · Fri 01 Jan</h3><small>120 min · Mock 3</small></div>
+<label><input type=checkbox id=t20_1><span>10 min · Brief your interviewer and arrange a timer. Use the mock rubric.</span></label>
+<label><input type=checkbox id=t20_2><span>45 min · System design • A payment service must survive duplicate requests and delayed callbacks. Draw the architecture and failure paths.</span></label>
+<label><input type=checkbox id=t20_3><span>20 min · Score five criteria and write one specific correction. 15 min · Give a two-minute summary for a nontechnical client.</span></label>
+<label><input type=checkbox id=t20_4><span>20 min · Save two promising jobs for Sunday. 10 min · Write your next drill.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d19">← Previous</a>
+<a href="#mocks">Score mock</a>
+<a href="#d21">Next day →</a>
+</footer></article>
+<article id=d21 data-day="21"><a class="entry" data-index="21" href="#journal">Daily note ↗</a><div class=row><h3>Day 21 · Sat 02 Jan</h3><small>0 min · Class day</small></div>
+<p>Saturday is reserved for class and family. No backlog or catch-up required.</p>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d20">← Previous</a>
+<a href="#d22">Next day →</a>
+</footer></article>
+<article id=d22 data-day="22"><a class="entry" data-index="22" href="#journal">Daily note ↗</a><div class=row><h3>Day 22 · Sun 03 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t22_1><span>45 min · Quiet study. Implement a stack-based bracket validator. Add empty, nested and mismatched inputs. Review test coverage.</span></label>
+<label><input type=checkbox id=t22_2><span>50 min · Tailor and submit two applications. Log both. Germany × 2</span></label>
+<label><input type=checkbox id=t22_4><span>15 min · Speaking. Talk through a failing test without going silent.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d21">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d23">Next day →</a>
+</footer></article>
+<article id=d23 data-day="23"><a class="entry" data-index="23" href="#journal">Daily note ↗</a><div class=row><h3>Day 23 · Mon 04 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t23_1><span>45 min · Quiet study. Sketch Kafka partitions, message keys, consumer retries and a dead-letter queue for transactions.</span></label>
+<label><input type=checkbox id=t23_2><span>50 min · Tailor and submit two applications. Log both. Germany + Finland</span></label>
+<label><input type=checkbox id=t23_4><span>15 min · Speaking. Explain why a consumer still needs idempotency.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d22">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d24">Next day →</a>
+</footer></article>
+<article id=d24 data-day="24"><a class="entry" data-index="24" href="#journal">Daily note ↗</a><div class=row><h3>Day 24 · Tue 05 Jan</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t24_1><span>55 min · Quiet study. Choose cache-aside or write-through for account profiles. Define expiration and invalidation. Keep balances authoritative.</span></label>
+<label><input type=checkbox id=t24_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t24_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t24_4><span>15 min · Speaking. Describe one stale-data incident or a clearly labeled hypothetical.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d23">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d25">Next day →</a>
+</footer></article>
+<article id=d25 data-day="25"><a class="entry" data-index="25" href="#journal">Daily note ↗</a><div class=row><h3>Day 25 · Wed 06 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t25_1><span>45 min · Quiet study. Solve merge intervals. Test adjacent intervals and unsorted input. Identify the sorting cost.</span></label>
+<label><input type=checkbox id=t25_2><span>50 min · Tailor and submit two applications. Log both. Germany + Norway</span></label>
+<label><input type=checkbox id=t25_4><span>15 min · Speaking. Practice a short German greeting, then ask to continue in English.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d24">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d26">Next day →</a>
+</footer></article>
+<article id=d26 data-day="26"><a class="entry" data-index="26" href="#journal">Daily note ↗</a><div class=row><h3>Day 26 · Thu 07 Jan</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t26_1><span>55 min · Quiet study. Write two stories about conflict and mentoring. Include the decision, evidence and what changed after feedback.</span></label>
+<label><input type=checkbox id=t26_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t26_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t26_4><span>15 min · Speaking. Answer “Why move from lead to senior individual contributor?”</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d25">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d27">Next day →</a>
+</footer></article>
+<article id=d27 data-day="27"><a class="entry" data-index="27" href="#journal">Daily note ↗</a><div class=row><h3>Day 27 · Fri 08 Jan</h3><small>120 min · Mock 4</small></div>
+<label><input type=checkbox id=t27_1><span>10 min · Brief your interviewer and arrange a timer. Use the mock rubric.</span></label>
+<label><input type=checkbox id=t27_2><span>45 min · Behavioral round • Discuss missed deadlines, disagreement, mentoring and ownership. Request a follow-up on your individual contribution.</span></label>
+<label><input type=checkbox id=t27_3><span>20 min · Score five criteria and write one specific correction. 15 min · Cut the longest story to 90 seconds.</span></label>
+<label><input type=checkbox id=t27_4><span>20 min · Save two promising jobs for Sunday. 10 min · Write your next drill.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d26">← Previous</a>
+<a href="#mocks">Score mock</a>
+<a href="#d28">Next day →</a>
+</footer></article>
+<article id=d28 data-day="28"><a class="entry" data-index="28" href="#journal">Daily note ↗</a><div class=row><h3>Day 28 · Sat 09 Jan</h3><small>0 min · Class day</small></div>
+<p>Saturday is reserved for class and family. No backlog or catch-up required.</p>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d27">← Previous</a>
+<a href="#d29">Next day →</a>
+</footer></article>
+<article id=d29 data-day="29"><a class="entry" data-index="29" href="#journal">Daily note ↗</a><div class=row><h3>Day 29 · Sun 10 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t29_1><span>45 min · Quiet study. Trace a production latency spike using metrics, logs and traces. Write a mitigation and rollback plan.</span></label>
+<label><input type=checkbox id=t29_2><span>50 min · Tailor and submit two applications. Log both. Germany × 2</span></label>
+<label><input type=checkbox id=t29_4><span>15 min · Speaking. Deliver a 60-second incident update with impact, action and next update.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d28">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d30">Next day →</a>
+</footer></article>
+<article id=d30 data-day="30"><a class="entry" data-index="30" href="#journal">Daily note ↗</a><div class=row><h3>Day 30 · Mon 11 Jan</h3><small>90 min · Review</small></div>
+<label><input type=checkbox id=t30_1><span>30 min · Count submissions, positive responses, interviews and mock scores. Open the review below.</span></label>
+<label><input type=checkbox id=t30_2><span>30 min · Compare German and Nordic results by role and CV version. Review applications at least 14 days old. Identify one bottleneck.</span></label>
+<label><input type=checkbox id=t30_3><span>15 min · Repeat a recruiter screen opening and answer the biggest objection.</span></label>
+<label><input type=checkbox id=t30_4><span>15 min · Write one adjustment and the date you will check it.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d29">← Previous</a>
+<a href="#r30">Review criteria & notes</a>
+<a href="#d31">Next day →</a>
+</footer></article>
+<article id=d31 data-day="31"><a class="entry" data-index="31" href="#journal">Daily note ↗</a><div class=row><h3>Day 31 · Tue 12 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t31_1><span>45 min · Quiet study. Reverse a linked list, then detect a cycle. Draw pointer movement and test a one-node list.</span></label>
+<label><input type=checkbox id=t31_2><span>50 min · Tailor and submit two applications. Log both. Germany × 2</span></label>
+<label><input type=checkbox id=t31_4><span>15 min · Speaking. Narrate the pointer invariant before coding.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d30">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d32">Next day →</a>
+</footer></article>
+<article id=d32 data-day="32"><a class="entry" data-index="32" href="#journal">Daily note ↗</a><div class=row><h3>Day 32 · Wed 13 Jan</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t32_1><span>55 min · Quiet study. Implement top K frequent events using a heap. Compare with sorting and discuss memory under streaming load.</span></label>
+<label><input type=checkbox id=t32_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t32_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t32_4><span>15 min · Speaking. Explain when a simpler implementation is preferable.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d31">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d33">Next day →</a>
+</footer></article>
+<article id=d33 data-day="33"><a class="entry" data-index="33" href="#journal">Daily note ↗</a><div class=row><h3>Day 33 · Thu 14 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t33_1><span>45 min · Quiet study. Design a notification service for app, email and SMS. Include opt-outs, backoff, ordering and per-tenant quotas.</span></label>
+<label><input type=checkbox id=t33_2><span>50 min · Tailor and submit two applications. Log both. Germany + Finland</span></label>
+<label><input type=checkbox id=t33_4><span>15 min · Speaking. Explain how you estimate throughput from assumptions.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d32">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d34">Next day →</a>
+</footer></article>
+<article id=d34 data-day="34"><a class="entry" data-index="34" href="#journal">Daily note ↗</a><div class=row><h3>Day 34 · Fri 15 Jan</h3><small>120 min · Mock 5</small></div>
+<label><input type=checkbox id=t34_1><span>10 min · Brief your interviewer and arrange a timer. Use the mock rubric.</span></label>
+<label><input type=checkbox id=t34_2><span>45 min · Coding round • Work through an unseen medium problem using a heap or intervals. Include runnable tests and a follow-up.</span></label>
+<label><input type=checkbox id=t34_3><span>20 min · Score five criteria and write one specific correction. 15 min · Describe the bug that cost the most time.</span></label>
+<label><input type=checkbox id=t34_4><span>20 min · Save two promising jobs for Sunday. 10 min · Write your next drill.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d33">← Previous</a>
+<a href="#mocks">Score mock</a>
+<a href="#d35">Next day →</a>
+</footer></article>
+<article id=d35 data-day="35"><a class="entry" data-index="35" href="#journal">Daily note ↗</a><div class=row><h3>Day 35 · Sat 16 Jan</h3><small>0 min · Class day</small></div>
+<p>Saturday is reserved for class and family. No backlog or catch-up required.</p>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d34">← Previous</a>
+<a href="#d36">Next day →</a>
+</footer></article>
+<article id=d36 data-day="36"><a class="entry" data-index="36" href="#journal">Daily note ↗</a><div class=row><h3>Day 36 · Sun 17 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t36_1><span>45 min · Quiet study. Build a Spring Boot integration test for duplicate submissions. Simulate a timeout and verify exactly one persisted record.</span></label>
+<label><input type=checkbox id=t36_2><span>50 min · Tailor and submit two applications. Log both. Germany × 2</span></label>
+<label><input type=checkbox id=t36_4><span>15 min · Speaking. Explain why a unit test alone misses this failure.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d35">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d37">Next day →</a>
+</footer></article>
+<article id=d37 data-day="37"><a class="entry" data-index="37" href="#journal">Daily note ↗</a><div class=row><h3>Day 37 · Mon 18 Jan</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t37_1><span>55 min · Quiet study. Implement breadth-first traversal for an organization tree. Compare recursive depth-first traversal on deep trees.</span></label>
+<label><input type=checkbox id=t37_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t37_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t37_4><span>15 min · Speaking. Define breadth-first search in plain English.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d36">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d38">Next day →</a>
+</footer></article>
+<article id=d38 data-day="38"><a class="entry" data-index="38" href="#journal">Daily note ↗</a><div class=row><h3>Day 38 · Tue 19 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t38_1><span>45 min · Quiet study. Review JVM memory, garbage collection and connection pools. List three metrics that distinguish common latency causes.</span></label>
+<label><input type=checkbox id=t38_2><span>50 min · Tailor and submit two applications. Log both. Germany × 2</span></label>
+<label><input type=checkbox id=t38_4><span>15 min · Speaking. Explain the first metric you would check and why.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d37">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d39">Next day →</a>
+</footer></article>
+<article id=d39 data-day="39"><a class="entry" data-index="39" href="#journal">Daily note ↗</a><div class=row><h3>Day 39 · Wed 20 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t39_1><span>45 min · Quiet study. Practice a customer workshop for delayed bank reconciliation. Write five discovery questions, acceptance criteria and a pilot scope.</span></label>
+<label><input type=checkbox id=t39_2><span>50 min · Tailor and submit two applications. Log both. Germany + Finland</span></label>
+<label><input type=checkbox id=t39_4><span>15 min · Speaking. Role-play an impatient customer asking for an unrealistic deadline.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d38">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d40">Next day →</a>
+</footer></article>
+<article id=d40 data-day="40"><a class="entry" data-index="40" href="#journal">Daily note ↗</a><div class=row><h3>Day 40 · Thu 21 Jan</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t40_1><span>55 min · Quiet study. Draw how to deploy a backward-compatible database change with Kubernetes. Include monitoring and rollback limits.</span></label>
+<label><input type=checkbox id=t40_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t40_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t40_4><span>15 min · Speaking. Explain why rollback may not undo a schema change.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d39">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d41">Next day →</a>
+</footer></article>
+<article id=d41 data-day="41"><a class="entry" data-index="41" href="#journal">Daily note ↗</a><div class=row><h3>Day 41 · Fri 22 Jan</h3><small>120 min · Mock 6</small></div>
+<label><input type=checkbox id=t41_1><span>10 min · Brief your interviewer and arrange a timer. Use the mock rubric.</span></label>
+<label><input type=checkbox id=t41_2><span>45 min · System design • Multi-tenant reporting for banks. Cover tenant boundaries, asynchronous jobs, auditability and noisy neighbors.</span></label>
+<label><input type=checkbox id=t41_3><span>20 min · Score five criteria and write one specific correction. 15 min · Summarize the main risk and your trade-off in 90 seconds.</span></label>
+<label><input type=checkbox id=t41_4><span>20 min · Save two promising jobs for Sunday. 10 min · Write your next drill.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d40">← Previous</a>
+<a href="#mocks">Score mock</a>
+<a href="#d42">Next day →</a>
+</footer></article>
+<article id=d42 data-day="42"><a class="entry" data-index="42" href="#journal">Daily note ↗</a><div class=row><h3>Day 42 · Sat 23 Jan</h3><small>0 min · Class day</small></div>
+<p>Saturday is reserved for class and family. No backlog or catch-up required.</p>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d41">← Previous</a>
+<a href="#d43">Next day →</a>
+</footer></article>
+<article id=d43 data-day="43"><a class="entry" data-index="43" href="#journal">Daily note ↗</a><div class=row><h3>Day 43 · Sun 24 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t43_1><span>45 min · Quiet study. Solve a dependency ordering problem with topological sort. Test a cycle and disconnected components.</span></label>
+<label><input type=checkbox id=t43_2><span>50 min · Tailor and submit two applications. Log both. Germany + Norway</span></label>
+<label><input type=checkbox id=t43_4><span>15 min · Speaking. Explain how to report an impossible build order.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d42">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d44">Next day →</a>
+</footer></article>
+<article id=d44 data-day="44"><a class="entry" data-index="44" href="#journal">Daily note ↗</a><div class=row><h3>Day 44 · Mon 25 Jan</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t44_1><span>55 min · Quiet study. Prepare a short architecture case study for your portfolio using synthetic data. Include a diagram and one defensible metric.</span></label>
+<label><input type=checkbox id=t44_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t44_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t44_4><span>15 min · Speaking. Present it as a three-minute technical walkthrough.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d43">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d45">Next day →</a>
+</footer></article>
+<article id=d45 data-day="45"><a class="entry" data-index="45" href="#journal">Daily note ↗</a><div class=row><h3>Day 45 · Tue 26 Jan</h3><small>90 min · Review</small></div>
+<label><input type=checkbox id=t45_1><span>30 min · Count submissions, positive responses, interviews and mock scores. Open the review below.</span></label>
+<label><input type=checkbox id=t45_2><span>30 min · Review funnel stages and last two mock scores. Re-solve a previously failed question cold. Choose the weakest skill for the next week.</span></label>
+<label><input type=checkbox id=t45_3><span>15 min · Rehearse your answer to the most common interview concern.</span></label>
+<label><input type=checkbox id=t45_4><span>15 min · Write one adjustment and the date you will check it.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d44">← Previous</a>
+<a href="#r45">Review criteria & notes</a>
+<a href="#d46">Next day →</a>
+</footer></article>
+<article id=d46 data-day="46"><a class="entry" data-index="46" href="#journal">Daily note ↗</a><div class=row><h3>Day 46 · Wed 27 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t46_1><span>45 min · Quiet study. Practice an LRU cache using a map and linked ordering. Compare with a standard library implementation.</span></label>
+<label><input type=checkbox id=t46_2><span>50 min · Tailor and submit two applications. Log both. Germany + Finland</span></label>
+<label><input type=checkbox id=t46_4><span>15 min · Speaking. Describe the edge case when capacity is one.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d45">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d47">Next day →</a>
+</footer></article>
+<article id=d47 data-day="47"><a class="entry" data-index="47" href="#journal">Daily note ↗</a><div class=row><h3>Day 47 · Thu 28 Jan</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t47_1><span>55 min · Quiet study. Research the product, engineering blog and role requirements for your best active opportunity. Prepare three informed questions.</span></label>
+<label><input type=checkbox id=t47_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t47_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t47_4><span>15 min · Speaking. Explain why this specific team and why now.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d46">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d48">Next day →</a>
+</footer></article>
+<article id=d48 data-day="48"><a class="entry" data-index="48" href="#journal">Daily note ↗</a><div class=row><h3>Day 48 · Fri 29 Jan</h3><small>120 min · Mock 7</small></div>
+<label><input type=checkbox id=t48_1><span>10 min · Brief your interviewer and arrange a timer. Use the mock rubric.</span></label>
+<label><input type=checkbox id=t48_2><span>45 min · Hiring manager • Discuss hands-on leadership, customer ambiguity, production ownership and why Germany. Cover family timing professionally.</span></label>
+<label><input type=checkbox id=t48_3><span>20 min · Score five criteria and write one specific correction. 15 min · Repeat your strongest answer with 30% fewer words.</span></label>
+<label><input type=checkbox id=t48_4><span>20 min · Save two promising jobs for Sunday. 10 min · Write your next drill.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d47">← Previous</a>
+<a href="#mocks">Score mock</a>
+<a href="#d49">Next day →</a>
+</footer></article>
+<article id=d49 data-day="49"><a class="entry" data-index="49" href="#journal">Daily note ↗</a><div class=row><h3>Day 49 · Sat 30 Jan</h3><small>0 min · Class day</small></div>
+<p>Saturday is reserved for class and family. No backlog or catch-up required.</p>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d48">← Previous</a>
+<a href="#d50">Next day →</a>
+</footer></article>
+<article id=d50 data-day="50"><a class="entry" data-index="50" href="#journal">Daily note ↗</a><div class=row><h3>Day 50 · Sun 31 Jan</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t50_1><span>45 min · Quiet study. Solve a one-dimensional dynamic programming problem such as House Robber. Derive recurrence and minimize memory.</span></label>
+<label><input type=checkbox id=t50_2><span>50 min · Tailor and submit two applications. Log both. Germany × 2</span></label>
+<label><input type=checkbox id=t50_4><span>15 min · Speaking. Talk through how you recover when stuck.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d49">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d51">Next day →</a>
+</footer></article>
+<article id=d51 data-day="51"><a class="entry" data-index="51" href="#journal">Daily note ↗</a><div class=row><h3>Day 51 · Mon 01 Feb</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t51_1><span>45 min · Quiet study. Design a transaction ledger with immutable entries and reconciliation. Contrast available and booked balances.</span></label>
+<label><input type=checkbox id=t51_2><span>50 min · Tailor and submit two applications. Log both. Germany + Finland</span></label>
+<label><input type=checkbox id=t51_4><span>15 min · Speaking. Explain why financial corrections should be traceable.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d50">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d52">Next day →</a>
+</footer></article>
+<article id=d52 data-day="52"><a class="entry" data-index="52" href="#journal">Daily note ↗</a><div class=row><h3>Day 52 · Tue 02 Feb</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t52_1><span>55 min · Quiet study. Review a small Spring service for transaction boundaries, missing tests, timeouts and logging hygiene. Write a constructive review.</span></label>
+<label><input type=checkbox id=t52_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t52_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t52_4><span>15 min · Speaking. Give feedback while acknowledging an alternative design.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d51">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d53">Next day →</a>
+</footer></article>
+<article id=d53 data-day="53"><a class="entry" data-index="53" href="#journal">Daily note ↗</a><div class=row><h3>Day 53 · Wed 03 Feb</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t53_1><span>45 min · Quiet study. Revisit a failed coding exercise with a strict 35-minute timer. Compare against your previous attempt.</span></label>
+<label><input type=checkbox id=t53_2><span>50 min · Tailor and submit two applications. Log both. Germany × 2</span></label>
+<label><input type=checkbox id=t53_4><span>15 min · Speaking. Describe complexity and two edge cases in under a minute.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d52">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d54">Next day →</a>
+</footer></article>
+<article id=d54 data-day="54"><a class="entry" data-index="54" href="#journal">Daily note ↗</a><div class=row><h3>Day 54 · Thu 04 Feb</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t54_1><span>55 min · Quiet study. Prepare a relocation checklist for your best targets. Check employer coverage for spouse, child, travel and temporary housing.</span></label>
+<label><input type=checkbox id=t54_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t54_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t54_4><span>15 min · Speaking. Practice discussing annual gross salary and asking for the budgeted range.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d53">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d55">Next day →</a>
+</footer></article>
+<article id=d55 data-day="55"><a class="entry" data-index="55" href="#journal">Daily note ↗</a><div class=row><h3>Day 55 · Fri 05 Feb</h3><small>120 min · Mock 8</small></div>
+<label><input type=checkbox id=t55_1><span>10 min · Brief your interviewer and arrange a timer. Use the mock rubric.</span></label>
+<label><input type=checkbox id=t55_2><span>45 min · 5 opening, 20 coding, 15 design, 5 closing. Final simulation • Run a short recruiter opening, unseen coding task, design follow-up and closing questions. Use a new interviewer if possible.</span></label>
+<label><input type=checkbox id=t55_3><span>20 min · Score five criteria and write one specific correction. 15 min · Record a concise final summary and ask for concrete feedback.</span></label>
+<label><input type=checkbox id=t55_4><span>20 min · Save two promising jobs for Sunday. 10 min · Write your next drill.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d54">← Previous</a>
+<a href="#mocks">Score mock</a>
+<a href="#d56">Next day →</a>
+</footer></article>
+<article id=d56 data-day="56"><a class="entry" data-index="56" href="#journal">Daily note ↗</a><div class=row><h3>Day 56 · Sat 06 Feb</h3><small>0 min · Class day</small></div>
+<p>Saturday is reserved for class and family. No backlog or catch-up required.</p>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d55">← Previous</a>
+<a href="#d57">Next day →</a>
+</footer></article>
+<article id=d57 data-day="57"><a class="entry" data-index="57" href="#journal">Daily note ↗</a><div class=row><h3>Day 57 · Sun 07 Feb</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t57_1><span>45 min · Quiet study. Fix the lowest-scoring part of mock 8. Rehearse a similar prompt without reading your notes.</span></label>
+<label><input type=checkbox id=t57_2><span>50 min · Tailor and submit two applications. Log both. Germany + Norway</span></label>
+<label><input type=checkbox id=t57_4><span>15 min · Speaking. Answer the same follow-up again with a clearer example.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d56">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d58">Next day →</a>
+</footer></article>
+<article id=d58 data-day="58"><a class="entry" data-index="58" href="#journal">Daily note ↗</a><div class=row><h3>Day 58 · Mon 08 Feb</h3><small>120 min · 1 application</small></div>
+<label><input type=checkbox id=t58_1><span>55 min · Quiet study. Review all active opportunities. Prepare a one-page briefing for the next interview or the most promising employer.</span></label>
+<label><input type=checkbox id=t58_2><span>25 min · Tailor, submit and log one application in Germany.</span></label>
+<label><input type=checkbox id=t58_3><span>25 min · Send one tailored message to a relevant contact, check any due follow-ups and shortlist the next roles.</span></label>
+<label><input type=checkbox id=t58_4><span>15 min · Speaking. Practice a confident opening and closing, including two tailored questions.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d57">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d59">Next day →</a>
+</footer></article>
+<article id=d59 data-day="59"><a class="entry" data-index="59" href="#journal">Daily note ↗</a><div class=row><h3>Day 59 · Tue 09 Feb</h3><small>120 min · 2 applications</small></div>
+<label><input type=checkbox id=t59_1><span>45 min · Quiet study. Review interview feedback and build a second shortlist of ten roles for the next month. Remove local-only vacancies.</span></label>
+<label><input type=checkbox id=t59_2><span>50 min · Tailor and submit two applications. Log both. Germany × 2</span></label>
+<label><input type=checkbox id=t59_4><span>15 min · Speaking. Give a five-minute account of your best project including one failure and one lesson.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d58">← Previous</a>
+<a href="#companies">Find roles</a><a href="#log">Log job</a><a href="#talk">Scripts</a>
+<a href="#d60">Next day →</a>
+</footer></article>
+<article id=d60 data-day="60"><a class="entry" data-index="60" href="#journal">Daily note ↗</a><div class=row><h3>Day 60 · Wed 10 Feb</h3><small>90 min · Review</small></div>
+<label><input type=checkbox id=t60_1><span>30 min · Count submissions, positive responses, interviews and mock scores. Open the review below.</span></label>
+<label><input type=checkbox id=t60_2><span>30 min · Repeat day 1’s recording and compare clarity, confidence and timing. Count real interviews attended separately from invitations.</span></label>
+<label><input type=checkbox id=t60_3><span>15 min · Record your final introduction. Choose the next 30-day priority.</span></label>
+<label><input type=checkbox id=t60_4><span>15 min · Write one adjustment and the date you will check it.</span></label>
+<footer><a href="#calendar">Calendar</a>
+<a href="#d59">← Previous</a>
+<a href="#r60">Review criteria & notes</a>
+</footer></article>
+<section class=foot id=save><small>Transfer between devices</small><h2>Back up this workspace</h2>
+<p>Download a complete encrypted snapshot after each session. To switch computers, lock this workspace, choose the latest .journey file on the next device and unlock it with the same credentials. Import replaces that browser’s workspace after confirmation. There is no automatic sync or password reset.</p>
+<div class=row><button id="backup" class=btn>Export encrypted backup</button><button id="lock2">Lock workspace</button></div>
+<details><summary>Import my earlier 60-day tracker JSON</summary><p>This replaces only checklist, job and mock progress. Existing journal entries and materials stay intact. The old JSON is unencrypted.</p><input type=file id="legacy" accept=".json"></details>
+<p role="alert" id="backupInfo"></p><a href="#calendar">Calendar ↑</a></section></main></div>
+<script src="./vault.js"></script><script src="./app.js"></script></body></html>
