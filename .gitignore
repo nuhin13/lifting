@@ -1,0 +1,14 @@
+# Keep the repository limited to the app and tests.
+*
+!.gitignore
+!README.md
+!docs/
+!docs/.nojekyll
+!docs/index.html
+!docs/style.css
+!docs/app.js
+!docs/vault.js
+!tests/
+!tests/check.py
+!tests/smoke.cjs
+!tests/vault.cjs
